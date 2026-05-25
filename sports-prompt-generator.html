@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Heading Prompt Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Permanent+Marker&family=Caveat:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #fdf6e8;
+  --paper2: #fff9f0;
+  --lines: #ccd8e8;
+  --margin: rgba(220,60,60,0.22);
+  --ink: #1c1c2e;
+  --muted: #7a6a50;
+  --border: #d4c49a;
+  --red: #e63946;
+  --blue: #1d7fbc;
+  --green: #2d8c4e;
+  --gold: #d4a017;
+  --purple: #7b2d8b;
+  --teal: #0d7c77;
+  --shadow: rgba(0,0,0,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  font-family: 'Space Mono', monospace;
+  color: var(--ink);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Notebook lines */
+body::before {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    transparent, transparent 31px,
+    var(--lines) 31px, var(--lines) 32px
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Margin rule */
+body::after {
+  content:'';
+  position: fixed;
+  left: 68px; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--margin);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Hole punches */
+.holes {
+  position: fixed;
+  left: 18px; top: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 60px 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hole {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #e8ddc8;
+  border: 2px solid #c8b890;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.15);
+}
+
+/* ========== LAYOUT ========== */
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem 100px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ========== HEADER ========== */
+.site-header {
+  text-align: center;
+  margin-bottom: 2.8rem;
+  animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.site-title {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  line-height: 1.1;
+  color: var(--ink);
+  position: relative;
+  display: inline-block;
+}
+
+.site-title .underline-scribble {
+  display: block;
+  text-align: center;
+}
+
+.site-title .word-sports { color: var(--red); }
+.site-title .word-prompt { color: var(--blue); }
+.site-title .word-studio { color: var(--green); }
+
+.site-subtitle {
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+  letter-spacing: 0.04em;
+}
+
+.tape {
+  display: inline-block;
+  background: rgba(255,220,80,0.55);
+  border: 1px solid rgba(200,160,0,0.25);
+  padding: 0.15rem 1.2rem;
+  transform: rotate(-1.5deg);
+  font-family: 'Caveat', cursive;
+  font-size: 0.9rem;
+  color: #6a5200;
+  margin-bottom: 1rem;
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.08);
+}
+
+/* ========== SPORT SELECTOR ========== */
+.section-label {
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.card {
+  background: var(--paper2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem 1.6rem;
+  box-shadow: 3px 4px 0 var(--border);
+  margin-bottom: 1.4rem;
+  animation: slideUp 0.5s ease both;
+  position: relative;
+}
+
+.card.delay1 { animation-delay: 0.1s; }
+.card.delay2 { animation-delay: 0.2s; }
+.card.delay3 { animation-delay: 0.3s; }
+
+.card-pin {
+  position: absolute;
+  top: -12px; right: 24px;
+  font-size: 1.4rem;
+}
+
+/* Sport grid */
+.sports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.sport-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.7rem 0.4rem;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-family: 'Caveat', cursive;
+  font-size: 0.88rem;
+  color: var(--ink);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+  box-shadow: 2px 2px 0 var(--border);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.sport-btn .emoji { font-size: 1.6rem; }
+
+.sport-btn:hover {
+  transform: translate(-1px,-2px);
+  box-shadow: 3px 4px 0 var(--border);
+}
+
+.sport-btn.active {
+  border-color: currentColor;
+  background: var(--active-bg, #f0f8ff);
+  transform: translate(-1px,-2px);
+  box-shadow: 3px 4px 0 currentColor;
+  font-weight: 700;
+}
+
+.sport-btn.active::after {
+  content: '✓';
+  position: absolute;
+  top: 4px; right: 6px;
+  font-size: 0.7rem;
+  color: currentColor;
+}
+
+/* Custom sport input */
+.custom-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.custom-input {
+  flex: 1;
+  font-family: 'Architects Daughter', cursive;
+  font-size: 1rem;
+  padding: 0.55rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  outline: none;
+  transition: border 0.2s;
+}
+.custom-input:focus { border: 2px solid var(--blue); }
+.custom-input::placeholder { color: #c0b090; }
+
+/* ========== CUSTOMIZATION ========== */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 540px) { .options-grid { grid-template-columns: 1fr; } }
+
+.option-group label {
+  font-family: 'Caveat', cursive;
+  font-size: 0.9rem;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.option-group select,
+.option-group input[type=range] {
+  width: 100%;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.option-group select {
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.toggle-chip {
+  font-family: 'Caveat', cursive;
+  font-size: 0.82rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  user-select: none;
+}
+.toggle-chip.on {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+
+/* ========== PROMPT OUTPUT ========== */
+.prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.prompt-title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 7px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+
+.btn-copy {
+  background: var(--ink);
+  color: white;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+}
+.btn-copy.ok { background: var(--green); }
+
+.btn-gemini {
+  background: white;
+  color: #4285F4;
+  border: 1.5px solid #4285F4;
+  box-shadow: 2px 2px 0 rgba(66,133,244,0.2);
+}
+
+.btn-mj {
+  background: white;
+  color: var(--purple);
+  border: 1.5px solid var(--purple);
+  box-shadow: 2px 2px 0 rgba(123,45,139,0.2);
+}
+
+/* Prompt box */
+.prompt-box {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem 1.3rem;
+  font-size: 0.78rem;
+  line-height: 1.9;
+  color: #2a2a2a;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+}
+
+.prompt-box .ph {
+  color: #bbb;
+  font-style: italic;
+}
+
+.prompt-section { color: var(--blue); font-weight: 700; }
+.prompt-sport { 
+  display: inline-block;
+  background: #fff3b0;
+  border: 1.5px solid #e8c800;
+  border-radius: 4px;
+  padding: 0 5px;
+  color: #7a5000;
+  font-weight: bold;
+  font-family: 'Architects Daughter', cursive;
+}
+.prompt-note { color: var(--red); }
+
+/* Character count */
+.char-count {
+  text-align: right;
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+  letter-spacing: 0.05em;
+}
+
+/* ========== PREVIEW PANEL ========== */
+.preview-panel {
+  background: var(--paper2);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 1.4rem;
+  text-align: center;
+  margin-top: 1.4rem;
+  animation: slideUp 0.5s 0.4s ease both;
+}
+
+.preview-title {
+  font-family: 'Caveat', cursive;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* Mock notebook preview */
+.notebook-preview {
+  background: #fef9ed;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(200,180,140,0.3);
+}
+
+.notebook-preview::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    transparent, transparent 27px,
+    rgba(160,190,220,0.3) 27px, rgba(160,190,220,0.3) 28px
+  );
+}
+
+.preview-sport-name {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.preview-doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: 1.4rem;
+  opacity: 0.6;
+}
+
+.doodle-item {
+  position: absolute;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* ========== AI GENERATE SECTION ========== */
+.ai-section {
+  margin-top: 1.4rem;
+  animation: slideUp 0.5s 0.5s ease both;
+}
+
+.ai-card {
+  background: linear-gradient(135deg, #0d1117, #1a2436);
+  border: 2px solid #2a3a54;
+  border-radius: 14px;
+  padding: 1.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(0,212,255,0.15), transparent 70%);
+  pointer-events: none;
+}
+
+.ai-title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem;
+  color: #7dd3fc;
+  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ai-desc {
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.generate-btn {
+  width: 100%;
+  padding: 0.85rem;
+  background: linear-gradient(135deg, #0088cc, #6633cc);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1.1rem;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 4px 20px rgba(0,136,204,0.3);
+}
+.generate-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ai-response {
+  margin-top: 1rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.85);
+  display: none;
+  white-space: pre-wrap;
+}
+
+.ai-response.visible { display: block; }
+
+.ai-spinner {
+  display: none;
+  text-align: center;
+  padding: 1rem;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+.ai-spinner.visible { display: block; }
+
+.dot-anim::after {
+  content: '';
+  animation: dots 1.4s infinite;
+}
+@keyframes dots {
+  0%   { content: '.'; }
+  33%  { content: '..'; }
+  66%  { content: '...'; }
+  100% { content: ''; }
+}
+
+/* ========== TIPS ========== */
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  animation: slideUp 0.5s 0.6s ease both;
+}
+
+.tip-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.tip-card-title {
+  font-family: 'Architects Daughter', cursive;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+
+.tip-card p {
+  font-size: 0.65rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes popIn {
+  from { opacity:0; transform:scale(0.85) translateY(-10px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(5deg); }
+}
+
+@keyframes shake {
+  0%,100% { transform:translateX(0); }
+  20%      { transform:translateX(-3px); }
+  40%      { transform:translateX(3px); }
+  60%      { transform:translateX(-2px); }
+  80%      { transform:translateX(2px); }
+}
+
+.shake { animation: shake 0.4s ease; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 600px) {
+  .page { padding-left: 80px; padding-right: 1rem; }
+  .sports-grid { grid-template-columns: repeat(3, 1fr); }
+  body::after { left: 54px; }
+  .holes { left: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="holes">
+  <div class="hole"></div>
+  <div class="hole"></div>
+  <div class="hole"></div>
+  <div class="hole"></div>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="site-header">
+    <div class="tape">📌 Project Tools</div>
+    <div class="site-title">
+      <span class="word-sports">Sports</span>
+      <span class="word-prompt"> Prompt</span>
+      <span class="word-studio"> Studio</span>
+    </div>
+    <div class="site-subtitle">Generate AI image prompts for your sports project heading 🎨</div>
+  </div>
+
+  <!-- STEP 1: SPORT SELECTOR -->
+  <div class="card delay1">
+    <div class="card-pin">⚽</div>
+    <div class="section-label">① Pick your sport</div>
+    <div class="sports-grid" id="sportsGrid"></div>
+    <div class="custom-row">
+      <input class="custom-input" id="customSport" type="text" placeholder="✏️ Type a custom sport..." maxlength="40" />
+    </div>
+  </div>
+
+  <!-- STEP 2: CUSTOMISE -->
+  <div class="card delay2">
+    <div class="card-pin">🎨</div>
+    <div class="section-label">② Customise style</div>
+    <div class="options-grid">
+      <div class="option-group">
+        <label>Art Style</label>
+        <select id="artStyle">
+          <option value="colored pencil and marker sketch">✏️ Colored Pencil & Marker</option>
+          <option value="watercolor doodle">🎨 Watercolor Doodle</option>
+          <option value="ink pen sketch">🖊️ Ink Pen Sketch</option>
+          <option value="chalk on blackboard">🖍️ Chalk on Blackboard</option>
+          <option value="comic book hand-drawn">💥 Comic Book Style</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label>Aspect Ratio</label>
+        <select id="aspectRatio">
+          <option value="16:9 wide landscape">📺 16:9 Wide (Banner)</option>
+          <option value="4:3 landscape">🖼️ 4:3 Standard</option>
+          <option value="1:1 square">⬜ 1:1 Square</option>
+          <option value="A4 portrait">📄 A4 Portrait</option>
+        </select>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:1rem;">Include elements</div>
+    <div class="toggle-row" id="elementToggles"></div>
+  </div>
+
+  <!-- STEP 3: PROMPT OUTPUT -->
+  <div class="card delay3">
+    <div class="card-pin">📋</div>
+    <div class="prompt-header">
+      <div class="prompt-title">③ Your prompt</div>
+      <div class="btn-row">
+        <button class="btn btn-copy" id="copyBtn" onclick="copyPrompt()">📋 Copy</button>
+        <button class="btn btn-gemini" onclick="openGemini()">G Gemini</button>
+        <button class="btn btn-mj" onclick="openMidjourney()">🎴 Midjourney</button>
+      </div>
+    </div>
+    <div class="prompt-box" id="promptBox"><span class="ph">← Select a sport to generate your prompt</span></div>
+    <div class="char-count" id="charCount">0 characters</div>
+  </div>
+
+  <!-- LIVE PREVIEW -->
+  <div class="preview-panel">
+    <div class="preview-title">✨ Live Preview — how your heading will look</div>
+    <div class="notebook-preview">
+      <div class="preview-doodles" id="previewDoodles"></div>
+      <div class="preview-sport-name" id="previewName" style="color:#1c1c2e;">
+        YOUR SPORT
+      </div>
+    </div>
+  </div>
+
+  <!-- AI GENERATE -->
+  <div class="ai-section">
+    <div class="ai-card">
+      <div class="ai-title">✦ AI Prompt Enhancer</div>
+      <div class="ai-desc">Click to auto-enhance your prompt with sport-specific details, trophy names, gear items, and composition tips — powered by Claude AI.</div>
+      <button class="generate-btn" id="generateBtn" onclick="enhancePrompt()">✨ Enhance My Prompt with AI</button>
+      <div class="ai-spinner" id="aiSpinner">
+        <span class="dot-anim">Enhancing prompt</span>
+      </div>
+      <div class="ai-response" id="aiResponse"></div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-card-title">📐 Aspect Ratio</div>
+      <p>Use 16:9 for project banners. Midjourney: add <strong>--ar 16:9</strong> at the end.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-title">🔤 Title Style</div>
+      <p>Change "colored pencil" to "chalk on blackboard" or "watercolor" for a different look.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-title">🏆 More Trophies</div>
+      <p>Mention specific tournaments (World Cup, Olympics) to get sport-specific awards drawn in.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-title">🖨️ Print Quality</div>
+      <p>Append "4K, sharp details, print-ready" for large-format poster output.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============ DATA ============
+const SPORTS = [
+  { name: 'Football',    emoji: '⚽', color: '#2d8c4e', bg: '#f0faf3' },
+  { name: 'Cricket',     emoji: '🏏', color: '#d4a017', bg: '#fffbf0' },
+  { name: 'Basketball',  emoji: '🏀', color: '#e63946', bg: '#fff5f5' },
+  { name: 'Tennis',      emoji: '🎾', color: '#0d7c77', bg: '#f0faf9' },
+  { name: 'Swimming',    emoji: '🏊', color: '#1d7fbc', bg: '#f0f7ff' },
+  { name: 'Athletics',   emoji: '🏃', color: '#7b2d8b', bg: '#fdf4ff' },
+  { name: 'Boxing',      emoji: '🥊', color: '#e63946', bg: '#fff5f5' },
+  { name: 'Volleyball',  emoji: '🏐', color: '#d4a017', bg: '#fffbf0' },
+  { name: 'Badminton',   emoji: '🏸', color: '#2d8c4e', bg: '#f0faf3' },
+  { name: 'Hockey',      emoji: '🏑', color: '#1d7fbc', bg: '#f0f7ff' },
+  { name: 'Cycling',     emoji: '🚴', color: '#e63946', bg: '#fff5f5' },
+  { name: 'Gymnastics',  emoji: '🤸', color: '#7b2d8b', bg: '#fdf4ff' },
+];
+
+const ELEMENTS = ['Trophies', 'Player silhouette', 'Gear & equipment', 'Field diagram', 'Scoreboard', 'Stars & arrows', 'Kit/jersey', 'First aid kit'];
+
+const SPORT_SPECIFICS = {
+  Football:   { gear: 'football boots, shin guards, goalkeeper gloves', trophies: 'FIFA World Cup, UEFA Champions League, UEFA Euro trophy', player: 'midfielder running and dribbling a football', extra: 'pitch diagram with tactical arrows, corner flag, goal post' },
+  Cricket:    { gear: 'cricket bat, ball, helmet, pads, gloves, stumps', trophies: 'ICC Cricket World Cup, ICC Champions Trophy, Test series trophy', player: 'batsman in batting stance', extra: 'cricket pitch diagram, scoreboard, umpire signal' },
+  Basketball: { gear: 'basketball shoes, jersey, wristbands', trophies: 'NBA Championship trophy, FIBA World Cup trophy', player: 'player dunking the ball', extra: 'basketball court diagram, shot clock, scoreboard' },
+  Tennis:     { gear: 'tennis racket, balls, wristband, visor', trophies: 'Wimbledon trophy, Roland Garros trophy, US Open trophy', player: 'player serving with full swing', extra: 'court diagram, net, scoreboard with sets' },
+  Swimming:   { gear: 'goggles, swim cap, fins, kickboard', trophies: 'Olympic gold medal, World Championship medal', player: 'swimmer mid-stroke in pool', extra: 'lane diagram, starting block, race timer' },
+  Athletics:  { gear: 'running spikes, starting blocks, baton, javelin', trophies: 'Olympic medal, World Athletics trophy', player: 'sprinter bursting off the blocks', extra: 'track diagram, finish line, hurdles' },
+  Boxing:     { gear: 'boxing gloves, hand wraps, mouthguard, headgear, punching bag', trophies: 'championship belt, gold medal', player: 'boxer in fighting stance', extra: 'boxing ring diagram, corner stool, round timer' },
+  Volleyball: { gear: 'volleyball shoes, knee pads, jersey', trophies: 'FIVB World Championship trophy, Olympic medal', player: 'player spiking the ball', extra: 'court diagram, net height marker, scoreboard' },
+  Badminton:  { gear: 'badminton racket, shuttlecock, grip tape', trophies: 'BWF World Championship trophy, Thomas Cup, Uber Cup', player: 'player jumping smash shot', extra: 'court diagram, net, rally counter' },
+  Hockey:     { gear: 'hockey stick, ball, shin pads, helmet, gloves', trophies: 'FIH World Cup, Olympic gold medal', player: 'player dribbling with stick', extra: 'pitch diagram, goal post, penalty circle' },
+  Cycling:    { gear: 'bicycle, helmet, cycling jersey, gloves, water bottle', trophies: 'Tour de France yellow jersey, Olympic medal', player: 'cyclist racing in aerodynamic position', extra: 'route elevation map, velodrome diagram, stopwatch' },
+  Gymnastics: { gear: 'gymnastics leotard, balance beam, rings, parallel bars, mat', trophies: 'Olympic gold medal, World Championship trophy', player: 'gymnast mid-backflip', extra: 'apparatus diagram, scoring panel, chalk cloud' },
+};
+
+// ============ STATE ============
+let selectedSport = '';
+let activeToggles = new Set(['Trophies','Player silhouette','Gear & equipment','Stars & arrows']);
+
+// ============ BUILD UI ============
+function buildSportsGrid() {
+  const grid = document.getElementById('sportsGrid');
+  SPORTS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'sport-btn';
+    btn.style.color = s.color;
+    btn.dataset.sport = s.name;
+    btn.innerHTML = `<span class="emoji">${s.emoji}</span>${s.name}`;
+    btn.addEventListener('click', () => selectSport(s.name, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function buildToggles() {
+  const row = document.getElementById('elementToggles');
+  ELEMENTS.forEach(el => {
+    const chip = document.createElement('span');
+    chip.className = 'toggle-chip' + (activeToggles.has(el) ? ' on' : '');
+    chip.textContent = el;
+    chip.addEventListener('click', () => {
+      if (activeToggles.has(el)) activeToggles.delete(el);
+      else activeToggles.add(el);
+      chip.classList.toggle('on');
+      updatePrompt();
+    });
+    row.appendChild(chip);
+  });
+}
+
+// ============ SPORT SELECTION ============
+function selectSport(name, btn) {
+  document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedSport = name;
+  document.getElementById('customSport').value = '';
+  updatePreview(name);
+  updatePrompt();
+}
+
+// ============ CUSTOM INPUT ============
+document.addEventListener('DOMContentLoaded', () => {
+  buildSportsGrid();
+  buildToggles();
+
+  document.getElementById('customSport').addEventListener('input', function() {
+    document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+    selectedSport = this.value.trim();
+    updatePreview(selectedSport);
+    updatePrompt();
+  });
+
+  document.getElementById('artStyle').addEventListener('change', updatePrompt);
+  document.getElementById('aspectRatio').addEventListener('change', updatePrompt);
+});
+
+// ============ PREVIEW ============
+const SPORT_COLORS = { Football:'#2d8c4e', Cricket:'#d4a017', Basketball:'#e63946', Tennis:'#0d7c77', Swimming:'#1d7fbc', Athletics:'#7b2d8b', Boxing:'#e63946', Volleyball:'#d4a017', Badminton:'#2d8c4e', Hockey:'#1d7fbc', Cycling:'#e63946', Gymnastics:'#7b2d8b' };
+const SPORT_EMOJIS = { Football:['⚽','🥅','🏆','⭐'], Cricket:['🏏','🏆','⭐','🌟'], Basketball:['🏀','🏆','⭐','🔥'], Tennis:['🎾','🏆','⭐','🌟'], Swimming:['🏊','🏅','⭐','💧'], Athletics:['🏃','🏅','⭐','🔥'], Boxing:['🥊','🏆','⭐','💥'], Volleyball:['🏐','🏆','⭐','🌟'], Badminton:['🏸','🏆','⭐','🌟'], Hockey:['🏑','🏆','⭐','🌟'], Cycling:['🚴','🏅','⭐','🔥'], Gymnastics:['🤸','🏅','⭐','✨'] };
+
+function updatePreview(name) {
+  const nameEl = document.getElementById('previewName');
+  const doodlesEl = document.getElementById('previewDoodles');
+  const color = SPORT_COLORS[name] || '#1c1c2e';
+  nameEl.textContent = (name || 'YOUR SPORT').toUpperCase();
+  nameEl.style.color = color;
+
+  const emojis = SPORT_EMOJIS[name] || ['🏆','⭐','🎯','✨'];
+  const positions = [
+    {top:'10%',left:'5%'},{top:'15%',right:'8%'},{bottom:'12%',left:'8%'},
+    {bottom:'10%',right:'6%'},{top:'50%',left:'2%'},{top:'50%',right:'3%'}
+  ];
+  doodlesEl.innerHTML = emojis.map((e,i) => {
+    const pos = positions[i] || {top:'30%',left:'50%'};
+    const styleStr = Object.entries(pos).map(([k,v])=>`${k}:${v}`).join(';');
+    const delay = (i*0.5)+'s';
+    return `<span class="doodle-item" style="${styleStr};animation-delay:${delay}">${e}</span>`;
+  }).join('');
+}
+
+// ============ PROMPT GENERATION ============
+function buildPrompt(sport) {
+  if (!sport) return '';
+  const artStyle = document.getElementById('artStyle').value;
+  const aspectRatio = document.getElementById('aspectRatio').value;
+  const specifics = SPORT_SPECIFICS[sport] || {
+    gear: `${sport} equipment and gear`,
+    trophies: `${sport} world championship trophy, Olympic medal`,
+    player: `${sport} athlete in action pose`,
+    extra: `${sport} playing field or court diagram`
+  };
+
+  const includeElements = [];
+  if (activeToggles.has('Trophies')) includeElements.push(`• 2–3 ${sport} trophies: ${specifics.trophies} — drawn in a row along the top`);
+  if (activeToggles.has('Player silhouette')) includeElements.push(`• ${specifics.player} drawn as a detailed hand-sketched figure`);
+  if (activeToggles.has('Gear & equipment')) includeElements.push(`• ${specifics.gear} scattered around the letters as doodle elements`);
+  if (activeToggles.has('Field diagram')) includeElements.push(`• ${specifics.extra}`);
+  if (activeToggles.has('Scoreboard')) includeElements.push(`• A hand-drawn scoreboard or timer element`);
+  if (activeToggles.has('Stars & arrows')) includeElements.push(`• Decorative stars (★) in blue, red, green scattered around with curved arrows`);
+  if (activeToggles.has('Kit/jersey')) includeElements.push(`• A folded jersey or kit stack with team logos sketched on them`);
+  if (activeToggles.has('First aid kit')) includeElements.push(`• A small first-aid kit / medical bag doodle`);
+
+  return `Create a hand-drawn doodle art heading image for a school/college project titled "${sport.toUpperCase()}", designed to look like it is drawn on a lined notebook page.
+
+STYLE:
+• Art style: ${artStyle} on cream/off-white lined notebook paper background
+• Faint horizontal ruled lines visible across the page
+• Slightly imperfect organic lines — like a talented student drew it by hand
+• Colorful but not neon — real colored pencil and marker look
+
+TITLE TEXT:
+• The word "${sport.toUpperCase()}" written in large bold hand-lettered doodle typography centered on the page
+• Each letter uniquely styled — block letters, outlined, filled with color patterns (stripes, dots, hand-done gradients)
+• Text dominates the center of the image horizontally
+
+SURROUNDING DOODLE ELEMENTS:
+${includeElements.join('\n')}
+• A water bottle and a mesh ball bag or kit bag
+• A tactical/strategy clipboard with X's and O's
+
+COMPOSITION:
+• Elements fill the full image width — balanced like a notebook doodle spread
+• Trophies and key items arranged above the title text
+• Player and gear elements below and beside the letters
+• Nothing cramped — generous notebook-page spacing
+
+COLORS:
+• Rich warm colored-pencil palette — deep greens, blues, reds, golds, purples
+• Off-white cream notebook paper background
+• No harsh digital gradients — everything hand-rendered
+
+OUTPUT: ${aspectRatio}, 4K resolution, highly detailed, sharp lines`;
+}
+
+function updatePrompt() {
+  const sport = selectedSport || document.getElementById('customSport').value.trim();
+  const box = document.getElementById('promptBox');
+  const counter = document.getElementById('charCount');
+
+  if (!sport) {
+    box.innerHTML = '<span class="ph">← Select a sport above to generate your prompt</span>';
+    counter.textContent = '0 characters';
+    return;
+  }
+
+  const raw = buildPrompt(sport);
+
+  // Render with highlights
+  const html = raw
+    .replace(/^(STYLE:|TITLE TEXT:|SURROUNDING DOODLE ELEMENTS:|COMPOSITION:|COLORS:|OUTPUT:)/gm, '<span class="prompt-section">$1</span>')
+    .replace(new RegExp(`"${sport.toUpperCase()}"`, 'g'), `"<span class="prompt-sport">${sport.toUpperCase()}</span>"`)
+    .replace(/(4K|high resolution|sharp lines)/g, '<span class="prompt-note">$1</span>');
+
+  box.innerHTML = html;
+  counter.textContent = `${raw.length} characters`;
+
+  // Reset AI response when prompt changes
+  document.getElementById('aiResponse').classList.remove('visible');
+  document.getElementById('aiResponse').textContent = '';
+}
+
+// ============ COPY ============
+function getRawPrompt() {
+  const sport = selectedSport || document.getElementById('customSport').value.trim();
+  return buildPrompt(sport);
+}
+
+function copyPrompt() {
+  const text = getRawPrompt();
+  if (!text) {
+    document.getElementById('promptBox').classList.add('shake');
+    setTimeout(() => document.getElementById('promptBox').classList.remove('shake'), 400);
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('ok'); }, 2500);
+  });
+}
+
+function openGemini() {
+  window.open('https://gemini.google.com', '_blank');
+}
+
+function openMidjourney() {
+  window.open('https://www.midjourney.com', '_blank');
+}
+
+// ============ AI ENHANCE ============
+async function enhancePrompt() {
+  const sport = selectedSport || document.getElementById('customSport').value.trim();
+  if (!sport) {
+    document.getElementById('promptBox').classList.add('shake');
+    setTimeout(() => document.getElementById('promptBox').classList.remove('shake'), 400);
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  const spinner = document.getElementById('aiSpinner');
+  const responseBox = document.getElementById('aiResponse');
+
+  btn.disabled = true;
+  spinner.classList.add('visible');
+  responseBox.classList.remove('visible');
+
+  const basePrompt = getRawPrompt();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are an expert AI image prompt engineer. Take this sports project heading image prompt and enhance it with:
+1. More specific ${sport}-famous trophies/competitions by name
+2. Iconic ${sport} gear details (brand names, specific items)
+3. Famous ${sport} poses or moments to inspire the player drawing
+4. Better composition advice specific to ${sport}
+5. Any unique visual elements that make ${sport} instantly recognizable
+
+Base prompt:
+${basePrompt}
+
+Return ONLY the enhanced prompt text, no preamble, no explanations. Keep the same format with sections in ALL CAPS followed by bullet points.`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || 'Could not enhance prompt. Please try again.';
+    
+    responseBox.textContent = text;
+    responseBox.classList.add('visible');
+
+    // Add copy button for enhanced version
+    const copyEnhBtn = document.createElement('button');
+    copyEnhBtn.className = 'btn btn-copy';
+    copyEnhBtn.style.cssText = 'margin-top:0.8rem;width:100%;justify-content:center;';
+    copyEnhBtn.textContent = '📋 Copy Enhanced Prompt';
+    copyEnhBtn.onclick = () => {
+      navigator.clipboard.writeText(text).then(() => {
+        copyEnhBtn.textContent = '✓ Copied!';
+        setTimeout(() => { copyEnhBtn.textContent = '📋 Copy Enhanced Prompt'; }, 2500);
+      });
+    };
+    responseBox.appendChild(copyEnhBtn);
+
+  } catch (err) {
+    responseBox.textContent = '⚠ Could not connect to AI. Copy the base prompt above — it works great as-is!';
+    responseBox.classList.add('visible');
+  }
+
+  spinner.classList.remove('visible');
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
